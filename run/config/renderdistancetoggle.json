@@ -1,0 +1,6 @@
+{
+  "lowDistance": 12,
+  "highDistanceShaders": 24,
+  "highDistanceNoShaders": 64,
+  "toggleDelay": 5
+}
