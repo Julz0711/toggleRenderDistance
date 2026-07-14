@@ -6,8 +6,7 @@ import com.terraformersmc.modmenu.api.ModMenuApi;
 import me.shedaniel.clothconfig2.api.ConfigBuilder;
 import me.shedaniel.clothconfig2.api.ConfigCategory;
 import me.shedaniel.clothconfig2.api.ConfigEntryBuilder;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.text.Text;
+import net.minecraft.network.chat.Component;
 
 public class ModMenuIntegration implements ModMenuApi {
     @Override
@@ -18,26 +17,26 @@ public class ModMenuIntegration implements ModMenuApi {
             
             ConfigBuilder builder = ConfigBuilder.create()
                     .setParentScreen(parent)
-                    .setTitle(Text.literal("Render Distance Toggle Config"));
+                    .setTitle(Component.literal("Render Distance Toggle Config"));
 
-            ConfigCategory general = builder.getOrCreateCategory(Text.literal("General"));
+            ConfigCategory general = builder.getOrCreateCategory(Component.literal("General"));
             ConfigEntryBuilder entryBuilder = builder.entryBuilder();
 
-            general.addEntry(entryBuilder.startIntSlider(Text.literal("Low Render Distance"), config.lowDistance, 2, 64)
+            general.addEntry(entryBuilder.startIntSlider(Component.literal("Low Render Distance"), config.lowDistance, 2, 64)
                     .setDefaultValue(24)
-                    .setTooltip(Text.literal("Render distance when toggled to 'Low'"))
+                    .setTooltip(Component.literal("Render distance when toggled to 'Low'"))
                     .setSaveConsumer(newValue -> config.lowDistance = newValue)
                     .build());
 
-            general.addEntry(entryBuilder.startIntSlider(Text.literal("High Render Distance"), config.highDistance, 2, bobbyMax)
+            general.addEntry(entryBuilder.startIntSlider(Component.literal("High Render Distance"), config.highDistance, 2, bobbyMax)
                     .setDefaultValue(192)
-                    .setTooltip(Text.literal("Render distance when toggled to 'High'\nWith Shaders: capped at 64\nWithout Shaders: capped at " + bobbyMax + " (Bobby setting)"))
+                    .setTooltip(Component.literal("Render distance when toggled to 'High'\nWith Shaders: capped at 64\nWithout Shaders: capped at " + bobbyMax + " (Bobby setting)"))
                     .setSaveConsumer(newValue -> config.highDistance = newValue)
                     .build());
 
-            general.addEntry(entryBuilder.startIntSlider(Text.literal("Toggle Delay (Ticks)"), config.toggleDelay, 5, 20)
+            general.addEntry(entryBuilder.startIntSlider(Component.literal("Toggle Delay (Ticks)"), config.toggleDelay, 5, 20)
                     .setDefaultValue(5)
-                    .setTooltip(Text.literal("Delay in ticks before toggling (to allow Iris to process key press)"))
+                    .setTooltip(Component.literal("Delay in ticks before toggling (to allow Iris to process key press)"))
                     .setSaveConsumer(newValue -> config.toggleDelay = newValue)
                     .build());
 
