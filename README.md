@@ -1,44 +1,66 @@
-# Render Distance Toggle
+# Render Distance Toggle — Minecraft 1.21.10
 
-A Fabric mod for Minecraft 1.21.10 that toggles render distance using the 'K' key.
+A Fabric client mod that reacts to Iris's shader-toggle key and switches between a low and high render distance.
 
-## Features
+This is the Minecraft **1.21.10** implementation. The separate [Render Toggle](https://github.com/Julz0711/render-distance-toggle) repository targets **26.3** and uses a different shader-following implementation.
 
-- **Smart Toggling**: Detects if Iris Shaders are enabled.
-  - **Shaders Off**: Toggles between **24** and **192** chunks.
-  - **Shaders On**: Toggles between **24** and **32** chunks to maintain performance.
-- **Bobby Integration**: Designed to work with the Bobby mod for extended render distances.
+## How it works
+
+1. The client locates Iris's toggle key through reflection and watches for a key press.
+2. It waits for the configured number of ticks.
+3. It reads the shader state, determines the effective high-distance limit, and switches between low and high distance.
+4. It saves the Minecraft option and shows the result above the hotbar.
+
+The mod follows Iris's configured key, commonly **K**; it does not register an independent toggle key in this implementation.
+
+## Requirements
+
+| Component | Requirement |
+| --- | --- |
+| Minecraft | 1.21.10 |
+| Java | 21 or newer |
+| Fabric Loader | 0.17.3 or newer |
+| Fabric API | Compatible with Minecraft 1.21.10 |
+| Iris and Bobby | Required by the mod metadata |
+| Mod Menu | Optional configuration entry point |
+
+Install the dependencies required by your Iris/Bobby versions as well. The toggle depends on discovering Iris's keybinding; if discovery fails, the client logs a warning and key-triggered switching will not run.
 
 ## Configuration
 
-You can configure the render distance values via Mod Menu.
+Edit `.minecraft/config/renderdistancetoggle.json`, or use the Mod Menu integration:
 
-- **Low Distance**: Default 24
-- **High Distance (Shaders)**: Default 32
-- **High Distance (No Shaders)**: Default 192
-- **Toggle Delay**: Default 5 ticks (Adjustable to fix conflicts with Iris)
+```json
+{
+  "lowDistance": 12,
+  "highDistance": 64,
+  "toggleDelay": 5
+}
+```
 
-## Usage
+| Setting | Default | Meaning |
+| --- | --- | --- |
+| `lowDistance` | 12 | Lower render distance in chunks. |
+| `highDistance` | 64 | Requested higher render distance. |
+| `toggleDelay` | 5 | Delay in ticks after pressing Iris's toggle key. |
 
-- Press 'K' to toggle render distance.
-- The keybinding can be changed in the standard Minecraft controls menu.
-- **Note**: This mod adds a small delay to the toggle to ensure compatibility with Iris Shaders' toggle key (also 'K').
+With shaders enabled, the high distance is capped at **64**. With shaders disabled, the mod reads `max-render-distance` from Bobby's `config/bobby.conf`, falling back to **32** when unavailable. The low distance is capped to the resulting high distance. Use a positive delay; the current countdown performs the toggle when it reaches zero.
 
-## Dependencies
+## Build and install
 
-- **Fabric API**
-- **Bobby** (Required for render distances > 32)
-- **Iris Shaders** (Optional, enables smart toggle behavior)
-- **Sodium** (Required by Iris)
-- **Cloth Config** (Required by Bobby)
-- **Mod Menu** (Optional, for mod list)
+```sh
+git clone https://github.com/Julz0711/toggleRenderDistance.git
+cd toggleRenderDistance
+./gradlew build
+```
 
-## Installation
+On Windows, use `gradlew.bat build`. Copy the playable JAR from `build/libs/` into your Fabric installation's `mods/` directory alongside the required mods.
 
-1. Install Fabric Loader.
-2. Drop `renderdistancetoggle-1.0.0.jar` into your `mods` folder.
-3. Install the required dependencies.
+## Code map
 
-## Building
-
-Run `./gradlew build` to build the mod. The jar will be in `build/libs`.
+| File | Responsibility |
+| --- | --- |
+| [RenderDistanceToggleClient.java](src/main/java/com/example/renderdistancetoggle/client/RenderDistanceToggleClient.java) | Iris key discovery, delayed switching, and distance limits. |
+| [ModConfig.java](src/main/java/com/example/renderdistancetoggle/config/ModConfig.java) | JSON configuration and defaults. |
+| [fabric.mod.json](src/main/resources/fabric.mod.json) | Runtime requirements and entry points. |
+| [gradle.properties](gradle.properties) | Minecraft, loader, API, and mod versions. |
