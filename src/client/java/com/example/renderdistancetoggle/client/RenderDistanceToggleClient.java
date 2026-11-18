@@ -4,15 +4,15 @@ import com.example.renderdistancetoggle.config.ModConfig;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.loader.api.FabricLoader;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.option.KeyBinding;
-import net.minecraft.text.Text;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.KeyMapping;
+import net.minecraft.network.chat.Component;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 public class RenderDistanceToggleClient implements ClientModInitializer {
     private static final Logger LOGGER = LoggerFactory.getLogger("renderdistancetoggle");
-    private KeyBinding irisToggleKey = null;
+    private KeyMapping irisToggleKey = null;
     private boolean wasIrisKeyPressed = false;
     private int toggleDelay = -1;
     private int tickCounter = 0;
@@ -34,7 +34,7 @@ public class RenderDistanceToggleClient implements ClientModInitializer {
             
             // Monitor Iris key if we found it
             if (irisToggleKey != null) {
-                boolean isCurrentlyPressed = irisToggleKey.isPressed();
+                boolean isCurrentlyPressed = irisToggleKey.isDown();
                 
                 // Detect rising edge (key just pressed)
                 if (isCurrentlyPressed && !wasIrisKeyPressed) {
@@ -54,17 +54,17 @@ public class RenderDistanceToggleClient implements ClientModInitializer {
         });
     }
     
-    private KeyBinding findIrisToggleKey() {
+    private KeyMapping findIrisToggleKey() {
         try {
             // Try to find Iris's keybinding through reflection
             Class<?> irisClass = Class.forName("net.irisshaders.iris.Iris");
             
             // Look for static fields that might hold keybindings
             for (java.lang.reflect.Field field : irisClass.getDeclaredFields()) {
-                if (KeyBinding.class.isAssignableFrom(field.getType())) {
+                if (KeyMapping.class.isAssignableFrom(field.getType())) {
                     field.setAccessible(true);
                     Object value = field.get(null);
-                    if (value instanceof KeyBinding kb) {
+                    if (value instanceof KeyMapping kb) {
                         String name = field.getName().toLowerCase();
                         if (name.contains("shader") || name.contains("toggle")) {
                             LOGGER.info("Found potential Iris keybinding field: {}", field.getName());
@@ -81,7 +81,7 @@ public class RenderDistanceToggleClient implements ClientModInitializer {
         return null;
     }
 
-    private void toggleRenderDistance(MinecraftClient client) {
+    private void toggleRenderDistance(Minecraft client) {
         if (client.options == null) return;
 
         ModConfig config = ModConfig.getInstance();
@@ -103,7 +103,7 @@ public class RenderDistanceToggleClient implements ClientModInitializer {
         // Clamp low distance too
         lowDistance = Math.min(lowDistance, highDistance);
 
-        int currentDistance = client.options.getViewDistance().getValue();
+        int currentDistance = client.options.renderDistance().get();
 
         int newDistance;
         // If we are closer to the high distance (or above), switch to low.
@@ -114,13 +114,13 @@ public class RenderDistanceToggleClient implements ClientModInitializer {
             newDistance = highDistance;
         }
 
-        client.options.getViewDistance().setValue(newDistance);
-        client.options.write(); // Save options
+        client.options.renderDistance().set(newDistance);
+        client.options.save(); // Save options
 
         if (client.player != null) {
             String state = shadersEnabled ? "Enabled" : "Disabled";
             int effectiveMax = shadersEnabled ? 64 : bobbyMax;
-            client.player.sendMessage(Text.literal("Render Distance: " + newDistance + " (Max: " + effectiveMax + ") | Shaders: " + state), true);
+            client.player.sendSystemMessage(Component.literal("Render Distance: " + newDistance + " (Max: " + effectiveMax + ") | Shaders: " + state));
         }
     }
 
